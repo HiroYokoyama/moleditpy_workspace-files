@@ -86,9 +86,9 @@ Only bump versions, tag, or publish when the user asks for a release.
    - Update `PLUGIN_VERSION` in `<pkg>/__init__.py` (the single source of truth).
    - Use SemVer: patch (`0.4.1` -> `0.4.2`) for bug / `Wrong results` / display fixes; minor for compatible feature additions; major (`1.0.0`, `2.0.0`, `6.0.0`) when removing `[Under development]` or completing a major correctness overhaul agreed with the user.
    - In `CHANGELOG.md`, group silent calculation fixes under `### Wrong results` with the affected version range and which results/cubes/structures users should recheck or regenerate.
-2. **Push & Verify Both CI Workflows**:
-   - Commit, push `main`, create tag `v<ver>`, and push `v<ver>`.
-   - Watch **both** `Tests` (all Python matrix legs, real-`PluginContext` integration, and `pylint`) and `Release` to completion (`gh run watch <id> --exit-status`).
+2. **Open a PR, Verify CI, Merge, then Tag**:
+   - **Never push commits directly to `main` on plugin repositories.** Always work on a feature/fix branch, push the branch, open a Pull Request (`gh pr create`), watch all PR CI checks (`Tests`, real-`PluginContext` integration, linters) to green (`gh pr checks --watch`), and merge via PR (`gh pr merge --squash --delete-branch`).
+   - After merging to `main`, pull `main` (`git pull --ff-only`), then create and push tag `v<ver>` and watch the `Release` workflow to completion (`gh run watch <id> --exit-status`).
    - When major `Wrong results` were fixed, update the GitHub Release notes (`gh release edit v<ver>`) with concrete examples (e.g., percentage MO shift on organic molecules, why it could not be caught by eye, and that comprehensive automated regression tests now cover all features).
 3. **Update `moleditpy-plugins` Registry**:
    - Many external plugin repos do not have the `REGISTRY_PAT` secret, so `release_common.py notify` is a no-op (`continue-on-error: true`). Check `gh run list --repo HiroYokoyama/moleditpy-plugins --limit 3`; if no auto-register run triggered, dispatch `register-remote-plugin.yml` explicitly:
