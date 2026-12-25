@@ -3,7 +3,7 @@
   repo source (PLUGIN_VERSION)  vs  REGISTRY/plugins.json  vs  the wiki pages
 
 Run from anywhere:  python <DEV_MAIN>/check_wiki_versions.py
-Only HiroYokoyama's plugins are checked; other authors' entries are not ours to document.
+Only plugins with HiroYokoyama among the authors are checked; other authors' entries are not ours to document.
 Exits non-zero when anything disagrees, so it also works as a pre-push check.
 """
 
@@ -26,6 +26,11 @@ AUTHOR = "hiroyokoyama"
 def read(path):
     with io.open(path, encoding="utf-8", errors="replace") as handle:
         return handle.read()
+
+
+def authors(plugin):
+    """The author names in lower case; co-authors are separated by commas."""
+    return [a.strip().lower() for a in (plugin.get("author") or "").split(",")]
 
 
 def source_version(plugin):
@@ -60,7 +65,7 @@ def main():
     plugins = json.loads(read(REGISTRY))
     plugins = plugins["plugins"] if isinstance(plugins, dict) else plugins
     visible = [p for p in plugins if p.get("visible", True)
-               and (p.get("author") or "").lower() == AUTHOR]
+               and AUTHOR in authors(p)]
     catalogues = {name: read(os.path.join(WIKI, name))
                   for name in ("Official-Plugins.md", "Official-Plugins-JP.md")}
     problems = []
