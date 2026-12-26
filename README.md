@@ -28,11 +28,11 @@ Rotates the `REGISTRY_PAT` GitHub Actions secret across all plugin repositories 
   ```
 
 ### 2. Workspace Test Runner
-Discovers and executes test suites across all repositories in `DEV_MAIN` in a single command with headless Qt/X-server environment variables pre-configured.
+Discovers and executes the test suites of the MoleditPy repositories in `DEV_MAIN` in a single command with headless Qt/X-server environment variables pre-configured.
 
 - **Script**: `run_all_tests.py` (with `run_all.bat`, `run_all.ps1`, and `run_all` wrappers)
 - **Features**:
-  - Automatically discovers all directories containing a `tests/` folder
+  - Automatically discovers the test suites of MoleditPy repositories (other projects only with `--outside`)
   - Handles environment variables (`MOLEDITPY_HEADLESS=1`, `QT_QPA_PLATFORM=offscreen`, `PYTEST_QT_API=pyside6`) to prevent Qt binding collisions
   - Runs main app test suite and pytest suites for all plugins
   - Outputs per-suite execution timing and failure summaries
@@ -98,5 +98,5 @@ only lists the repository selection and changes nothing.
 ## CI / CD Workflows
 
 Every plugin repository contains GitHub Actions workflows under `.github/workflows/`:
-- **`tests.yml`**: Automated unit and integration testing. Standardized to single-pass test execution with coverage collection (`pytest --cov=...`).
+- **A test workflow** (`test.yml`, `tests.yml`, `ci.yml` or `pytest.yml`): Automated unit and integration testing. Standardized to single-pass test execution with coverage collection (`pytest --cov=...`).
 - **`release.yml`**: Automated packaging and release publishing triggered on tag pushes, utilizing `REGISTRY_PAT`.

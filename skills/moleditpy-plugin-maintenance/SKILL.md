@@ -87,7 +87,7 @@ Only bump versions, tag, or publish when the user asks for a release.
    - Use SemVer: patch (`0.4.1` -> `0.4.2`) for bug / `Wrong results` / display fixes; minor for compatible feature additions; major (`1.0.0`, `2.0.0`, `6.0.0`) when removing `[Under development]` or completing a major correctness overhaul agreed with the user.
    - In `CHANGELOG.md`, group silent calculation fixes under `### Wrong results` with the affected version range and which results/cubes/structures users should recheck or regenerate.
 2. **Open a PR, Verify CI, Merge, then Tag**:
-   - **Never push commits directly to `main` on plugin repositories.** Always work on a feature/fix branch, push the branch, open a Pull Request (`gh pr create`), watch all PR CI checks (`Tests`, real-`PluginContext` integration, linters) to green (`gh pr checks --watch`), and merge via PR (`gh pr merge --squash --delete-branch`).
+   - **Never push commits directly to `main` on plugin repositories.** Always work on a feature/fix branch, push the branch, open a Pull Request (`gh pr create`), watch all PR CI checks (`Tests`, real-`PluginContext` integration, linters) to green (`gh pr checks --watch`), and merge via PR (`gh pr merge --merge --delete-branch`; never squash).
    - After merging to `main`, pull `main` (`git pull --ff-only`), then create and push tag `v<ver>` and watch the `Release` workflow to completion (`gh run watch <id> --exit-status`).
    - When major `Wrong results` were fixed, update the GitHub Release notes (`gh release edit v<ver>`) with concrete examples (e.g., percentage MO shift on organic molecules, why it could not be caught by eye, and that comprehensive automated regression tests now cover all features).
 3. **Update `moleditpy-plugins` Registry**:
@@ -97,12 +97,12 @@ Only bump versions, tag, or publish when the user asks for a release.
        -f release_url=https://github.com/HiroYokoyama/<repo>/releases/download/v<ver>/<pkg>_<ver>.zip \
        -f plugin_id=<pkg> -f visible=true
      ```
-   - Watch that workflow to green, then `git -C g:\DEV_MAIN\moleditpy-plugins pull --ff-only`. Never edit `REGISTRY/plugins.json` by hand (and never flip its LF line endings).
+   - Watch that workflow to green, then `git -C D:\DEVELOPMENT\DEV_MAIN\moleditpy-plugins pull --ff-only`. Never edit `REGISTRY/plugins.json` by hand (and never flip its LF line endings).
 4. **Sync `moleditpy-plugins.wiki`**:
-   - Run `python g:\DEV_MAIN\check_wiki_versions.py` to detect:
+   - Run `python D:\DEVELOPMENT\DEV_MAIN\check_wiki_versions.py` to detect:
      - Source `PLUGIN_VERSION` vs `REGISTRY/plugins.json` mismatches
      - Visible plugins missing from `Official-Plugins.md` / `Official-Plugins-JP.md`
      - Stale version footers across all `Plugin-*.md` and `Plugin-*-JP.md` pages.
    - Update both the feature/fix prose and the bottom version footer on **both** EN and JP pages.
-   - On analyzer/calculator pages with past silent `Wrong results`, include a top `> [!WARNING]` banner advising users on older versions to upgrade and recheck affected outputs. **Only list genuine pre-existing silent calculation bugs in the warning banner** — never list newly added features as old bugs.
-   - Re-run `python g:\DEV_MAIN\check_wiki_versions.py` and require exit code `0` (`... source, registry and wiki all agree.`) before committing and pushing `moleditpy-plugins.wiki`.
+   - Do not add upgrade warning banners to wiki pages, including for past silent `Wrong results`; record those in the changelog and release notes. The one existing ORCA f/g orbital shape warning stays.
+   - Re-run `python D:\DEVELOPMENT\DEV_MAIN\check_wiki_versions.py` and require exit code `0` (`... source, registry and wiki all agree.`) before committing and pushing `moleditpy-plugins.wiki`.

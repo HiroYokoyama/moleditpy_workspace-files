@@ -31,8 +31,9 @@ would have caused a real failure in this workspace.
 6. **When two behaviors could both be "correct", check what the reference
    implementation does** (ORCA Pro / Neo plugins are the house style). Deviate only
    with a reason you can state.
-7. **Cache fetched reference data in the scratchpad** (`scratchpad/cache/`) with the
-   date and source URL; do not delete it. Future sessions diff against it.
+7. **Cache fetched reference data** in `D:\DEVELOPMENT\DEV_MAIN\other\cache\` with the
+   date and source URL; do not delete it. Future sessions diff against it. (The session
+   scratchpad does not persist across sessions.)
 
 ## Change hygiene
 

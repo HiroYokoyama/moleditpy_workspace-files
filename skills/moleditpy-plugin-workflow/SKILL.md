@@ -55,8 +55,8 @@ Architecture contract (see ORCA Pro `__init__.py` for the canonical shape):
 ## 2. Domain keyword lists — verify against official docs
 
 Never trust generated keyword lists. Fetch the vendor docs and diff programmatically
-(example: Gaussian SCRF solvents from https://gaussian.com/scrf/ — cached copy in the
-session scratchpad `cache/gaussian16_scrf_solvents_official.txt`).
+(example: Gaussian SCRF solvents from https://gaussian.com/scrf/; keep the fetched copy
+under `D:\DEVELOPMENT\DEV_MAIN\other\cache\`).
 Known traps: Gaussian has `PBE1PBE` not `PBE0`; no `def2SV(P)`; no `LanL08` built-in;
 n-alkane solvents are `n-` prefixed (but plain `Heptane` IS official).
 
@@ -84,16 +84,19 @@ gh repo create HiroYokoyama/<repo> --public --source . --push --description "...
 ```
 
 `gh` must be logged in; call `gh`/`gh api`/`gh run` directly.
-Commit small chunks; push to main is fine once the repo exists, but tags/releases wait
-for the user's explicit word.
+Commit small chunks. After the initial push that creates the repo, never push
+directly to `main`: work on a branch, open a PR, and merge it with
+`gh pr merge --merge` (never squash). Tags/releases wait for the user's explicit word.
 
 ## 5. Release + registry registration (only when user says "push tag")
 
-0. **Push commits to `main` and watch the Tests CI go green BEFORE pushing any tag.**
-   A tag cannot be un-released cleanly, so never tag on red or unverified CI. After
-   `git push origin main`, wait for the run and require success:
+0. **Land changes through a PR with green CI BEFORE pushing any tag.**
+   A tag cannot be un-released cleanly, so never tag on red or unverified CI. Wait
+   for the PR checks, merge, then pull `main`:
    ```bash
-   gh run watch <run-id> --repo HiroYokoyama/<repo> --exit-status
+   gh pr checks --watch
+   gh pr merge --merge --delete-branch
+   git switch main && git pull --ff-only
    ```
    CI installs **pytest only** (no PySide6/RDKit/numpy), so any test file that imports
    host deps at module load MUST `pytest.skip(..., allow_module_level=True)` when they
@@ -109,8 +112,8 @@ for the user's explicit word.
    bumped (tests-only changes do not bump). Never move/re-point an existing tag.
 2. release.yml verifies the version, zips the package (README+LICENSE copied in),
    creates the GitHub release with asset `<pkg>_<ver>.zip`.
-3. Registry auto-dispatch requires the `REGISTRY_PAT` secret; new repos DON'T have it.
-   Dispatch manually after the release succeeds:
+3. Registry auto-dispatch requires the `REGISTRY_PAT` secret; a new repo may not have it
+   (check with `gh secret list`). Without it, dispatch manually after the release succeeds:
    ```bash
    echo '{"event_type":"plugin_release","client_payload":{"repo":"HiroYokoyama/<repo>","tag":"v0.1.0"}}' \
      | gh api repos/HiroYokoyama/moleditpy-plugins/dispatches --input -
@@ -135,4 +138,5 @@ Gotchas seen registering the Auto Rotator (2026-07-22):
 - When the plugin's release repo lacks the `REGISTRY_PAT` secret you can register
   locally instead of dispatching: run `register_remote_plugin.py <release-asset-url>`
   (no `--dry-run`) in the moleditpy-plugins clone, then `update_intra_repo_metadata.py`
-  (must report 0 changes), run `pytest tests/test_registry.py`, and commit+push.
+  (must report 0 changes), run `pytest tests/test_registry.py`, and commit on a branch and open a PR (no direct push
+  to `main`).
