@@ -25,6 +25,7 @@ BACKUP = os.path.join(ROOT, "moleditpy_workspace-files")
 # A directory source copies its whole tree; the destination keeps that structure.
 ALLOWLIST = [
     ("CLAUDE.md", "CLAUDE.md"),
+    ("GEMINI.md", "GEMINI.md"),
     ("README.md", "README.md"),
     ("check_wiki_versions.py", "check_wiki_versions.py"),
     ("check_issues_prs.py", "check_issues_prs.py"),
